@@ -60,7 +60,8 @@ def img(a, eager=False):
     onerr = ("if(this.dataset.alt){this.src=this.dataset.alt;this.removeAttribute('data-alt')}"
              "else{this.remove()}")
     loading = "eager" if eager else "lazy"
-    return (f'<span class="art"><img src="{e(a["image"])}"{alt_src} alt="{e(a["alt"])}" loading="{loading}" '
+    focus = f' style="object-position:{e(a["focus"])}"' if a.get("focus") else ""
+    return (f'<span class="art"><img src="{e(a["image"])}"{alt_src}{focus} alt="{e(a["alt"])}" loading="{loading}" '
             f'referrerpolicy="no-referrer" onerror="{onerr}"></span>')
 
 
