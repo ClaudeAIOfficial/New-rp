@@ -107,6 +107,8 @@ a:hover .art img{transform:scale(1.04)}
 
 .story .body h2{font-size:24px;line-height:1.25;margin:1.6em 0 .6em}
 .story .body figure{margin:26px 0}
+.story figure.shot{max-width:560px;margin:28px auto}
+.story figure.shot img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:14px}
 
 /* article sidebar: ads, trending, sponsors */
 .withside{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:48px;align-items:start;max-width:1140px;margin:0 auto}

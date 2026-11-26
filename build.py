@@ -40,7 +40,7 @@ CAT_PAGE = {c: slug for slug, (_, cats) in SECTIONS.items() for c in cats}
 
 # Homepage layout (slugs). Anything not placed still appears on news.html.
 HOME = {
-    "lead": "meet-maple-pardoned-thanksgiving-turkey-goes-viral",
+    "lead": "sir-gobbles-pardoned-turkey-short-spine-goes-viral",
     "popular": ["nasa-moon-base-contracts-landers-rockets-rover", "nasa-asks-industry-how-to-save-hubble",
                 "space-dust-points-to-ancient-ice-beyond-neptune", "nasa-swift-observatory-reenters-after-22-years",
                 "chapea-crew-exits-simulated-mars-habitat-after-378-days"],
@@ -273,6 +273,9 @@ def build_article(a):
             return f"<p>{e(p)}</p>"
         if "h" in p:
             return f'<h2>{e(p["h"])}</h2>'
+        if p.get("wide"):  # screenshots: show whole image, no crop
+            return (f'<figure class="shot"><img src="{e(src(p["img"], base))}" alt="{e(p["alt"])}" loading="lazy">'
+                    f'<figcaption>{e(p["caption"])} <b>{e(p["credit"])}</b></figcaption></figure>')
         return (f'<figure><span class="art"><img src="{e(src(p["img"], base))}" alt="{e(p["alt"])}" loading="lazy" '
                 f'onerror="this.remove()"></span><figcaption>{e(p["caption"])} <b>Credit: {e(p["credit"])}</b>'
                 f'</figcaption></figure>')
@@ -299,6 +302,7 @@ def build_article(a):
     <div class="body">{paras}</div>
     <div class="srcbox">
       <p><strong>Source:</strong> {source_line}</p>
+      {f'<p><strong>Note:</strong> {e(a["note"])}</p>' if a.get("note") else ""}
       <p><strong>Images:</strong> {e(a["credit"])}{img_via}.</p>
     </div>
     <div class="share"><button type="button" id="copyLink">Copy link</button></div>
