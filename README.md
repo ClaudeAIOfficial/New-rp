@@ -17,3 +17,7 @@ Stories are written by SweetestNews from official U.S. government sources (NASA,
 
 ## Deploy
 Any static host works (GitHub Pages: Settings → Pages → branch `main`, folder `/`).
+
+## Ads
+- **Google AdSense:** in `build.py`, set `ADSENSE_CLIENT = "ca-pub-..."` and run `python3 build.py`. That loads Google Auto ads on every page and writes `ads.txt`. To put Google ads in the sidebar and banner boxes too, create display ad units in AdSense and paste their IDs into `ADSENSE_SLOTS` (`box` 300×250, `tall` 300×600, `wide` 728×90).
+- **House ads:** any box without a Google unit shows an ad from `content/ads.json`. Add an advertiser by adding an entry (headline, text, button label, link, theme `pink`/`dark`/`light`, and which sizes it fits).

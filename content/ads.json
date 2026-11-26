@@ -1,0 +1,44 @@
+[
+  {
+    "id": "newsletter",
+    "advertiser": "SweetestNews",
+    "headline": "The Sweetest Daily",
+    "text": "The day's best stories in your inbox, every morning. Free.",
+    "cta": "Subscribe free",
+    "url": "#newsletter",
+    "theme": "pink",
+    "sizes": [
+      "box",
+      "tall",
+      "wide"
+    ]
+  },
+  {
+    "id": "advertise",
+    "advertiser": "SweetestNews",
+    "headline": "Your brand could be here",
+    "text": "Reach SweetestNews readers with a sidebar ad, a homepage banner or a sponsor spot.",
+    "cta": "Advertise with us",
+    "url": "contact.html#advertise",
+    "theme": "light",
+    "sizes": [
+      "box",
+      "tall",
+      "wide"
+    ]
+  },
+  {
+    "id": "latest",
+    "advertiser": "SweetestNews",
+    "headline": "Don't miss what's trending",
+    "text": "From viral farm stories to Voyager's record trip, catch up on every story.",
+    "cta": "Read the latest",
+    "url": "news.html",
+    "theme": "dark",
+    "sizes": [
+      "box",
+      "tall",
+      "wide"
+    ]
+  }
+]

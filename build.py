@@ -21,6 +21,15 @@ BY_SLUG = {a["slug"]: a for a in ARTICLES}
 FORM_EMAIL = "CHANGE-ME@example.com"
 FORM_ENDPOINT = f"https://formsubmit.co/ajax/{FORM_EMAIL}"
 
+# Google AdSense. Paste your publisher ID (e.g. "ca-pub-1234567890123456") to switch on Google ads.
+# With only the ID set, Google Auto ads run site-wide and ads.txt is written.
+# Add ad unit IDs from your AdSense dashboard to fill the boxes below with Google ads instead of house ads.
+ADSENSE_CLIENT = ""
+ADSENSE_SLOTS = {"box": "", "tall": "", "wide": ""}
+
+# House ads shown in any box without a Google ad unit (edit content/ads.json).
+HOUSE_ADS = json.loads((ROOT / "content/ads.json").read_text(encoding="utf-8"))
+
 # Section pages: page slug -> (title, categories shown on it)
 SECTIONS = {
     "viral": ("Viral", ["Viral"]),
@@ -108,6 +117,8 @@ def page(title, desc, body, base="", current="", canonical="", og_image="", extr
                   for n, h, k in nav_items)
     index = json.dumps([{k: a[k] for k in ("slug", "title", "dek", "category")} for a in ARTICLES],
                        ensure_ascii=False).replace("</", "<\\/")
+    adsense_head = (f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={e(ADSENSE_CLIENT)}" '
+                    'crossorigin="anonymous"></script>') if ADSENSE_CLIENT else ""
     og = (f'<meta property="og:image" content="{e(og_image)}">\n<meta name="twitter:image" content="{e(og_image)}">'
           if og_image else "")
     return f"""<!DOCTYPE html>
@@ -131,6 +142,7 @@ def page(title, desc, body, base="", current="", canonical="", og_image="", extr
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{base}assets/style.css">
 {extra_head}
+{adsense_head}
 </head>
 <body data-base="{base}" data-form="{e(FORM_ENDPOINT)}">
 
@@ -182,23 +194,34 @@ def page(title, desc, body, base="", current="", canonical="", og_image="", extr
 """
 
 
-def ad(size="300 × 250", label="Advertisement", cls="ad"):
-    # Placeholder ad slot: replace the inner .slot with your ad network's code (e.g. Google AdSense).
-    return (f'<div class="{cls}"><span class="adlabel">{label}</span>'
-            f'<div class="slot"><!-- ad code goes here --><b>Your ad here</b><span>{size}</span>'
-            f'<a href="{{base}}contact.html#advertise">Advertise with us</a></div></div>')
+def ad(kind="box", base="", nth=0):
+    """One ad box. kind: box (300x250), tall (300x600) or wide (728x90 banner)."""
+    label = '<span class="adlabel">Advertisement</span>'
+    if ADSENSE_CLIENT and ADSENSE_SLOTS.get(kind):
+        fmt = 'data-ad-format="horizontal"' if kind == "wide" else 'data-ad-format="auto"'
+        return (f'<div class="ad {kind}">{label}<ins class="adsbygoogle" style="display:block" '
+                f'data-ad-client="{e(ADSENSE_CLIENT)}" data-ad-slot="{e(ADSENSE_SLOTS[kind])}" {fmt} '
+                f'data-full-width-responsive="true"></ins>'
+                f'<script>(adsbygoogle=window.adsbygoogle||[]).push({{}});</script></div>')
+    pool = [x for x in HOUSE_ADS if kind in x["sizes"]]
+    x = pool[nth % len(pool)]
+    url = x["url"] if x["url"].startswith(("http", "#")) else base + x["url"]
+    ext = ' target="_blank" rel="sponsored noopener"' if x["url"].startswith("http") else ""
+    return (f'<div class="ad {kind}">{label}<a class="house {e(x["theme"])}" href="{e(url)}"{ext} data-ad="{e(x["id"])}">'
+            f'<span class="by">{e(x["advertiser"])}</span><b>{e(x["headline"])}</b><span class="txt">{e(x["text"])}</span>'
+            f'<span class="cta">{e(x["cta"])} →</span></a></div>')
 
 
 def sidebar(a_slug, base):
     trending = [x for x in ARTICLES if x["slug"] != a_slug][:5]
     items = "".join(f'<li><a href="{link(x, base)}"><span>{i}</span>{e(x["title"])}</a></li>'
                     for i, x in enumerate(trending, 1))
-    sponsors = "".join(f'<a class="sp" href="{base}contact.html#advertise"><b>Sponsor slot {n}</b>'
-                       f'<span>Your logo and link here</span></a>' for n in (1, 2, 3))
-    return (f'<aside class="side">{ad().replace("{base}", base)}'
+    sponsors = (f'<p class="spnote">Put your brand in front of SweetestNews readers on every article.</p>'
+                f'<a class="btn" href="{base}contact.html#advertise">Become a sponsor</a>')
+    return (f'<aside class="side">{ad("box", base, 1)}'
             f'<div class="box"><h3>Trending now</h3><ol class="trend">{items}</ol></div>'
-            f'<div class="box"><h3>Our sponsors</h3><div class="sponsors">{sponsors}</div></div>'
-            f'{ad("300 × 600", cls="ad tall").replace("{base}", base)}</aside>')
+            f'<div class="box"><h3>Sponsor SweetestNews</h3>{sponsors}</div>'
+            f'{ad("tall", base, 0)}</aside>')
 
 
 def card(a, base, cls="", heading="h3", show_intro=True, eager=False):
@@ -212,7 +235,7 @@ def build_home():
     popular = "".join(f'<article>{meta(BY_SLUG[s], "")}<h3 class="t"><a href="{link(BY_SLUG[s], "")}">'
                       f'{e(BY_SLUG[s]["title"])}</a></h3></article>' for s in HOME["popular"])
     duo = "".join(card(BY_SLUG[s], "", heading="h2") for s in HOME["duo"])
-    leader = ad("728 × 90", cls="ad wide").replace("{base}", "")
+    leader = ad("wide", "", 2)
     sections = leader.join(
         f'<section class="sec" id="{sid}"><h2><a href="{sid}.html">{e(name)}</a></h2><div class="grid">'
         + "".join(card(BY_SLUG[s], "") for s in slugs)
@@ -221,7 +244,7 @@ def build_home():
     body = f"""<main class="wrap">
   <h1 class="sr">SweetestNews: today's top stories</h1>
   <section class="hero">
-    <div class="pop"><h2>Popular</h2>{popular}{ad().replace("{base}", "")}</div>
+    <div class="pop"><h2>Popular</h2>{popular}{ad("box", "", 0)}</div>
     <div class="lead">{card(lead, "", heading="h2", eager=True)}</div>
   </section>
   <section class="duo">{duo}</section>
@@ -349,4 +372,6 @@ if __name__ == "__main__":
     build_news()
     build_about()
     build_contact()
+    if ADSENSE_CLIENT:
+        (ROOT / "ads.txt").write_text(f"google.com, {ADSENSE_CLIENT.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n")
     print(f"Built {len(ARTICLES)} articles + index, news, about")
