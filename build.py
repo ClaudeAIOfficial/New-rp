@@ -18,11 +18,11 @@ BY_SLUG = {a["slug"]: a for a in ARTICLES}
 
 # Homepage layout (slugs). Anything not placed still appears on news.html.
 HOME = {
-    "lead": "voyager-1-reaches-one-light-day-from-earth",
-    "popular": ["space-dust-points-to-ancient-ice-beyond-neptune", "nasa-asks-industry-how-to-save-hubble",
-                "kilauea-lava-fountain-660-feet-episode-56", "nasa-swift-observatory-reenters-after-22-years",
-                "nasa-moon-base-contracts-landers-rockets-rover"],
-    "duo": ["kilauea-lava-fountain-660-feet-episode-56", "nasa-moon-base-contracts-landers-rockets-rover"],
+    "lead": "meet-maple-pardoned-thanksgiving-turkey-goes-viral",
+    "popular": ["nasa-moon-base-contracts-landers-rockets-rover", "nasa-asks-industry-how-to-save-hubble",
+                "space-dust-points-to-ancient-ice-beyond-neptune", "nasa-swift-observatory-reenters-after-22-years",
+                "chapea-crew-exits-simulated-mars-habitat-after-378-days"],
+    "duo": ["voyager-1-reaches-one-light-day-from-earth", "kilauea-lava-fountain-660-feet-episode-56"],
     "sections": [
         ("space", "Space & science", ["nasa-unveils-x-70-fractal-experimental-aircraft",
                                       "nasa-swift-observatory-reenters-after-22-years",
@@ -54,14 +54,22 @@ def e(s):
     return escape(str(s), quote=True)
 
 
-def img(a, eager=False):
-    """Agency-hosted image; falls back to a second URL, then to the pink placeholder."""
+def src(path, base=""):
+    return path if path.startswith("http") else base + path
+
+
+def abs_src(path):
+    return path if path.startswith("http") else f"{SITE}/{path}"
+
+
+def img(a, eager=False, base=""):
+    """Story image (agency-hosted or in assets/img); falls back to the pink placeholder."""
     alt_src = f' data-alt="{e(a["image_alt"])}"' if a.get("image_alt") else ""
     onerr = ("if(this.dataset.alt){this.src=this.dataset.alt;this.removeAttribute('data-alt')}"
              "else{this.remove()}")
     loading = "eager" if eager else "lazy"
     focus = f' style="object-position:{e(a["focus"])}"' if a.get("focus") else ""
-    return (f'<span class="art"><img src="{e(a["image"])}"{alt_src}{focus} alt="{e(a["alt"])}" loading="{loading}" '
+    return (f'<span class="art"><img src="{e(src(a["image"], base))}"{alt_src}{focus} alt="{e(a["alt"])}" loading="{loading}" '
             f'referrerpolicy="no-referrer" onerror="{onerr}"></span>')
 
 
@@ -139,10 +147,6 @@ def page(title, desc, body, base="", current="", canonical="", og_image="", extr
     <div class="top">
       <a class="logo" href="{base}index.html">{LOGO_SVG}<span>SWEETEST</span><strong>NEWS</strong></a>
       <ul><li><a href="{base}news.html">Latest</a></li><li><a href="{base}about.html">About</a></li><li><a href="{base}about.html#sources">Sources &amp; images</a></li><li><a href="{base}about.html#advertise">Advertise</a></li></ul>
-      <div class="soc">
-        <a href="#" aria-label="X"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3h3.3l-7.2 8.2L22.4 21h-6.6l-5.2-6.8L4.7 21H1.4l7.7-8.8L1 3h6.8l4.7 6.2zm-1.2 16h1.8L6.8 4.9H4.9z"/></svg></a>
-        <a href="#" aria-label="Telegram"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3 18.7 19.5c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.4-.1-.6-.6-.2L6.5 13.2 1.8 11.7c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3z"/></svg></a>
-      </div>
     </div>
     <div class="nl">
       <h3>The sweetest stories, in your inbox</h3>
@@ -151,7 +155,7 @@ def page(title, desc, body, base="", current="", canonical="", og_image="", extr
         <input id="email" type="email" required placeholder="your@email.com" autocomplete="email"><button class="btn">Subscribe</button></form>
       <p class="ok" id="nlOk" aria-live="polite"></p>
     </div>
-    <div class="copy"><span>© <span id="yr">{date.today().year}</span> SweetestNews · sweetestnews.com</span><span>Photos courtesy of NASA, USGS and partners, credited on each story.</span></div>
+    <div class="copy"><span>© <span id="yr">{date.today().year}</span> SweetestNews · sweetestnews.com</span><span>Photo credits appear on each story.</span></div>
   </div>
 </footer>
 <script>window.SN_INDEX={index};</script>
@@ -161,9 +165,28 @@ def page(title, desc, body, base="", current="", canonical="", og_image="", extr
 """
 
 
+def ad(size="300 × 250", label="Advertisement", cls="ad"):
+    # Placeholder ad slot: replace the inner .slot with your ad network's code (e.g. Google AdSense).
+    return (f'<div class="{cls}"><span class="adlabel">{label}</span>'
+            f'<div class="slot"><!-- ad code goes here --><b>Your ad here</b><span>{size}</span>'
+            f'<a href="{{base}}about.html#advertise">Advertise with us</a></div></div>')
+
+
+def sidebar(a_slug, base):
+    trending = [x for x in ARTICLES if x["slug"] != a_slug][:5]
+    items = "".join(f'<li><a href="{link(x, base)}"><span>{i}</span>{e(x["title"])}</a></li>'
+                    for i, x in enumerate(trending, 1))
+    sponsors = "".join(f'<a class="sp" href="{base}about.html#advertise"><b>Sponsor slot {n}</b>'
+                       f'<span>Your logo and link here</span></a>' for n in (1, 2, 3))
+    return (f'<aside class="side">{ad().replace("{base}", base)}'
+            f'<div class="box"><h3>Trending now</h3><ol class="trend">{items}</ol></div>'
+            f'<div class="box"><h3>Our sponsors</h3><div class="sponsors">{sponsors}</div></div>'
+            f'{ad("300 × 600", cls="ad tall").replace("{base}", base)}</aside>')
+
+
 def card(a, base, cls="", heading="h3", show_intro=True, eager=False):
     intro = f'<p class="intro">{e(a["dek"])}</p>' if show_intro else ""
-    return (f'<article class="{cls}"><a href="{link(a, base)}">{img(a, eager)}{meta(a)}'
+    return (f'<article class="{cls}"><a href="{link(a, base)}">{img(a, eager, base)}{meta(a)}'
             f'<{heading} class="t">{e(a["title"])}</{heading}>{intro}</a></article>')
 
 
@@ -172,7 +195,8 @@ def build_home():
     popular = "".join(f'<article>{meta(BY_SLUG[s])}<h3 class="t"><a href="{link(BY_SLUG[s], "")}">'
                       f'{e(BY_SLUG[s]["title"])}</a></h3></article>' for s in HOME["popular"])
     duo = "".join(card(BY_SLUG[s], "", heading="h2") for s in HOME["duo"])
-    sections = "".join(
+    leader = ad("728 × 90", cls="ad wide").replace("{base}", "")
+    sections = leader.join(
         f'<section class="sec" id="{sid}"><h2>{e(name)}</h2><div class="grid">'
         + "".join(card(BY_SLUG[s], "") for s in slugs)
         + '</div><div class="more"><a href="news.html">All the latest stories →</a></div></section>'
@@ -180,7 +204,7 @@ def build_home():
     body = f"""<main class="wrap">
   <h1 class="sr">SweetestNews: today's top stories</h1>
   <section class="hero">
-    <div class="pop"><h2>Popular</h2>{popular}</div>
+    <div class="pop"><h2>Popular</h2>{popular}{ad().replace("{base}", "")}</div>
     <div class="lead">{card(lead, "", heading="h2", eager=True)}</div>
   </section>
   <section class="duo">{duo}</section>
@@ -197,40 +221,54 @@ def build_home():
     (ROOT / "index.html").write_text(page(
         "SweetestNews: News, Science and Everything Worth Reading",
         "SweetestNews brings you the day's top stories in space, science and our planet, with every source linked.",
-        body, current="home", og_image=lead["image"]), encoding="utf-8")
+        body, current="home", og_image=abs_src(lead["image"])), encoding="utf-8")
 
 
 def build_article(a):
     base = "../"
     more = [x for x in ARTICLES if x["slug"] != a["slug"]]
     more = ([x for x in more if x["category"] == a["category"]] + [x for x in more if x["category"] != a["category"]])[:3]
-    paras = "".join(f"<p>{e(p)}</p>" for p in a["body"])
+    def block(p):
+        if isinstance(p, str):
+            return f"<p>{e(p)}</p>"
+        if "h" in p:
+            return f'<h2>{e(p["h"])}</h2>'
+        return (f'<figure><span class="art"><img src="{e(src(p["img"], base))}" alt="{e(p["alt"])}" loading="lazy" '
+                f'onerror="this.remove()"></span><figcaption>{e(p["caption"])} <b>Credit: {e(p["credit"])}</b>'
+                f'</figcaption></figure>')
+    paras = "".join(block(p) for p in a["body"])
+    if a.get("source_url"):
+        source_line = (f'This story is based on information from {e(a["source"])}: '
+                       f'<a href="{e(a["source_url"])}" rel="noopener">{e(a["source_title"])}</a>.')
+    else:
+        source_line = f'This story is based on {e(a["source"])}.'
+    img_via = f', via {e(a["source"])}' if a.get("source_url") else ""
     url = f'{SITE}/articles/{a["slug"]}.html'
     ld = json.dumps({
         "@context": "https://schema.org", "@type": "NewsArticle", "headline": a["title"],
-        "description": a["dek"], "datePublished": a["date"], "image": [a["image"]],
+        "description": a["dek"], "datePublished": a["date"], "image": [abs_src(a["image"])],
         "publisher": {"@type": "Organization", "name": "SweetestNews"}, "mainEntityOfPage": url,
-        "isBasedOn": a["source_url"]}, ensure_ascii=False).replace("</", "<\\/")
+        "isBasedOn": a.get("source_url") or None}, ensure_ascii=False).replace("</", "<\\/")
     body = f"""<main class="wrap">
   <div class="crumbs"><a href="../index.html">Home</a> › <a href="../news.html">Latest</a> › {e(a["category"])}</div>
-  <article class="story">
+  <div class="withside"><article class="story">
     {meta(a)}
     <h1>{e(a["title"])}</h1>
     <p class="dek">{e(a["dek"])}</p>
-    <figure>{img(a, eager=True)}<figcaption>{e(a["caption"])} <b>Credit: {e(a["credit"])}</b></figcaption></figure>
+    <figure>{img(a, eager=True, base=base)}<figcaption>{e(a["caption"])} <b>Credit: {e(a["credit"])}</b></figcaption></figure>
     <div class="body">{paras}</div>
     <div class="srcbox">
-      <p><strong>Source:</strong> This story is based on information from {e(a["source"])}: <a href="{e(a["source_url"])}" rel="noopener">{e(a["source_title"])}</a>.</p>
-      <p><strong>Image:</strong> {e(a["credit"])}, via {e(a["source"])}.</p>
+      <p><strong>Source:</strong> {source_line}</p>
+      <p><strong>Images:</strong> {e(a["credit"])}{img_via}.</p>
     </div>
-    <div class="share"><button type="button" id="copyLink">Copy link</button>
-      <a href="https://twitter.com/intent/tweet?text={e(a["title"])}&url={e(url)}" rel="noopener">Share on X</a></div>
+    <div class="share"><button type="button" id="copyLink">Copy link</button></div>
   </article>
+  {sidebar(a["slug"], base)}</div>
   <section class="sec"><h2>More stories</h2><div class="grid">{"".join(card(x, base) for x in more)}</div></section>
 </main>"""
     out = ROOT / "articles" / f'{a["slug"]}.html'
     out.write_text(page(f'{a["title"]} | SweetestNews', a["dek"], body, base=base, canonical=url,
-                        og_image=a["image"],
+                        og_image=abs_src(a["image"]),
                         extra_head=f'<script type="application/ld+json">{ld}</script>'), encoding="utf-8")
 
 
@@ -248,8 +286,8 @@ def build_about():
   <h1>About SweetestNews</h1>
   <p>SweetestNews covers the stories worth your time, from space and science to the planet we live on, in plain English and without the noise.</p>
   <h2 id="sources">Sources and images</h2>
-  <p>Our stories are written by SweetestNews and based on official public sources, mainly U.S. government agencies such as NASA and the U.S. Geological Survey. Each story links to the original source so you can read more and check the details.</p>
-  <p>Photos come from those agencies. U.S. government works are generally in the public domain; some images are produced with partners (for example NASA/JPL-Caltech or ESA), and we credit every image exactly as the agency does. Use of agency images does not imply endorsement by NASA, USGS or any other agency.</p>
+  <p>Our stories are written by SweetestNews. Many are based on official public sources, mainly U.S. government agencies such as NASA and the U.S. Geological Survey, and each story names its source so you can check the details.</p>
+  <p>Agency photos are credited exactly as the agency credits them. U.S. government works are generally in the public domain; some are produced with partners (for example NASA/JPL-Caltech or ESA). Photos from the people in our stories are credited to their owners. Use of agency images does not imply endorsement by NASA, USGS or any other agency.</p>
   <h2 id="advertise">Advertise</h2>
   <p>Interested in reaching SweetestNews readers? Advertising options are coming soon.</p>
 </div></main>"""

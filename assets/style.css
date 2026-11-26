@@ -104,6 +104,36 @@ a:hover .art img{transform:scale(1.04)}
 .share button,.share a{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 16px;cursor:pointer}
 .share button:hover,.share a:hover{border-color:var(--pink);color:var(--pink)}
 
+.story .body h2{font-size:24px;line-height:1.25;margin:1.6em 0 .6em}
+.story .body figure{margin:26px 0}
+
+/* article sidebar: ads, trending, sponsors */
+.withside{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:48px;align-items:start;max-width:1140px;margin:0 auto}
+.withside .story{max-width:none;margin:0}
+.side{display:flex;flex-direction:column;gap:22px;padding-top:20px}
+.ad{display:flex;flex-direction:column;gap:6px}
+.adlabel{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);text-align:center}
+.slot{min-height:250px;border:1px dashed light-dark(#d8c4cd,#4a3a42);border-radius:8px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:16px;font-size:13px;color:var(--mute)}
+.slot b{font-size:16px;color:var(--ink)}
+.slot a{color:var(--pink);font-weight:700;margin-top:6px}
+.ad.tall .slot{min-height:600px}
+.ad.wide{margin:34px 14px 6px}
+.ad.wide .slot{min-height:90px;flex-direction:row;gap:14px;flex-wrap:wrap}
+.pop .ad{margin-top:10px}
+.box{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.box h3{margin:0 0 10px;font-size:15px;text-transform:uppercase;letter-spacing:.04em}
+.trend{list-style:none;margin:0;padding:0;counter-reset:t}
+.trend li+li{border-top:1px solid var(--line)}
+.trend a{display:flex;gap:12px;padding:10px 0;font-weight:600;font-size:14px;line-height:1.35}
+.trend a:hover{color:var(--pink)}
+.trend span{color:var(--pink);font-weight:800;font-size:18px;line-height:1.1;flex:none;width:18px}
+.sponsors{display:grid;gap:10px}
+.sp{display:block;border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--card)}
+.sp b{display:block;font-size:14px}.sp span{font-size:12.5px;color:var(--mute)}
+.sp:hover{border-color:var(--pink)}
+@media(min-width:1061px){.side{position:sticky;top:84px}}
+@media(max-width:1060px){.withside{grid-template-columns:1fr;gap:10px}.ad.tall{display:none}.side{padding-top:0}}
+
 /* latest list */
 .list{max-width:900px;margin:0 auto;padding:10px 0 20px}
 .list h1{font-weight:300;text-transform:uppercase;font-size:clamp(26px,3vw,34px);text-align:center;margin:28px 0 20px}
