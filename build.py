@@ -16,6 +16,19 @@ ARTICLES = sorted(json.loads((ROOT / "content/articles.json").read_text(encoding
                   key=lambda a: a["date"], reverse=True)
 BY_SLUG = {a["slug"]: a for a in ARTICLES}
 
+# Where form submissions (newsletter, contact, advertising) are delivered, via FormSubmit.co.
+# The first submission sends an activation email to this address; click it once and forms go live.
+FORM_EMAIL = "CHANGE-ME@example.com"
+FORM_ENDPOINT = f"https://formsubmit.co/ajax/{FORM_EMAIL}"
+
+# Section pages: page slug -> (title, categories shown on it)
+SECTIONS = {
+    "viral": ("Viral", ["Viral"]),
+    "space": ("Space & science", ["Space", "Science", "Aviation"]),
+    "planet-earth": ("Planet Earth", ["Planet Earth"]),
+}
+CAT_PAGE = {c: slug for slug, (_, cats) in SECTIONS.items() for c in cats}
+
 # Homepage layout (slugs). Anything not placed still appears on news.html.
 HOME = {
     "lead": "meet-maple-pardoned-thanksgiving-turkey-goes-viral",
@@ -73,8 +86,12 @@ def img(a, eager=False, base=""):
             f'referrerpolicy="no-referrer" onerror="{onerr}"></span>')
 
 
-def meta(a):
-    return f'<div class="meta"><span>{nice_date(a["date"])}</span><span class="tag">{e(a["category"])}</span></div>'
+def meta(a, base=None):
+    """Date + category tag. Pass base to make the tag a link (only where the meta is not inside another link)."""
+    cat = e(a["category"])
+    tag = (f'<a class="tag" href="{base}{CAT_PAGE[a["category"]]}.html">{cat}</a>' if base is not None
+           else f'<span class="tag">{cat}</span>')
+    return f'<div class="meta"><span>{nice_date(a["date"])}</span>{tag}</div>'
 
 
 def link(a, base):
@@ -83,9 +100,10 @@ def link(a, base):
 
 def page(title, desc, body, base="", current="", canonical="", og_image="", extra_head=""):
     nav_items = [("Home", f"{base}index.html", "home"), ("Latest", f"{base}news.html", "latest"),
-                 ("Space &amp; science", f"{base}index.html#space", "space"),
-                 ("Planet Earth", f"{base}index.html#planet-earth", "earth"),
-                 ("About", f"{base}about.html", "about")]
+                 ("Viral", f"{base}viral.html", "viral"),
+                 ("Space &amp; science", f"{base}space.html", "space"),
+                 ("Planet Earth", f"{base}planet-earth.html", "planet-earth"),
+                 ("About", f"{base}about.html", "about"), ("Contact", f"{base}contact.html", "contact")]
     nav = "".join(f'<li><a href="{h}"{" aria-current=\"page\"" if k == current else ""}>{n}</a></li>'
                   for n, h, k in nav_items)
     index = json.dumps([{k: a[k] for k in ("slug", "title", "dek", "category")} for a in ARTICLES],
@@ -114,11 +132,10 @@ def page(title, desc, body, base="", current="", canonical="", og_image="", extr
 <link rel="stylesheet" href="{base}assets/style.css">
 {extra_head}
 </head>
-<body data-base="{base}">
+<body data-base="{base}" data-form="{e(FORM_ENDPOINT)}">
 
 <div class="bar"><div class="wrap">
-  <span id="today">{nice_date(ARTICLES[0]["date"])}</span><span class="sep"></span>
-  <span class="hide">Stories from <b>NASA</b>, <b>USGS</b> and more</span>
+  <span id="today">{nice_date(ARTICLES[0]["date"])}</span>
   <div class="r"><a href="#newsletter">Newsletter</a><a href="{base}news.html">Latest stories</a></div>
 </div></div>
 
@@ -128,7 +145,7 @@ def page(title, desc, body, base="", current="", canonical="", og_image="", extr
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
     </button>
     <a class="logo" href="{base}index.html" aria-label="SweetestNews home">{LOGO_SVG}<span>SWEETEST</span><strong>NEWS</strong></a>
-    <ul class="menu" id="menu">{nav}<li><a href="{base}about.html#advertise" class="pill">Advertise</a></li></ul>
+    <ul class="menu" id="menu">{nav}<li><a href="{base}contact.html#advertise" class="pill">Advertise</a></li></ul>
     <button class="icon-btn" id="searchBtn" aria-label="Search" aria-expanded="false" aria-controls="search">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg>
     </button>
@@ -146,7 +163,7 @@ def page(title, desc, body, base="", current="", canonical="", og_image="", extr
   <div class="wrap">
     <div class="top">
       <a class="logo" href="{base}index.html">{LOGO_SVG}<span>SWEETEST</span><strong>NEWS</strong></a>
-      <ul><li><a href="{base}news.html">Latest</a></li><li><a href="{base}about.html">About</a></li><li><a href="{base}about.html#sources">Sources &amp; images</a></li><li><a href="{base}about.html#advertise">Advertise</a></li></ul>
+      <ul><li><a href="{base}news.html">Latest</a></li><li><a href="{base}about.html">About</a></li><li><a href="{base}about.html#sources">Sources &amp; images</a></li><li><a href="{base}contact.html#advertise">Advertise</a></li><li><a href="{base}contact.html">Contact</a></li></ul>
     </div>
     <div class="nl">
       <h3>The sweetest stories, in your inbox</h3>
@@ -169,14 +186,14 @@ def ad(size="300 × 250", label="Advertisement", cls="ad"):
     # Placeholder ad slot: replace the inner .slot with your ad network's code (e.g. Google AdSense).
     return (f'<div class="{cls}"><span class="adlabel">{label}</span>'
             f'<div class="slot"><!-- ad code goes here --><b>Your ad here</b><span>{size}</span>'
-            f'<a href="{{base}}about.html#advertise">Advertise with us</a></div></div>')
+            f'<a href="{{base}}contact.html#advertise">Advertise with us</a></div></div>')
 
 
 def sidebar(a_slug, base):
     trending = [x for x in ARTICLES if x["slug"] != a_slug][:5]
     items = "".join(f'<li><a href="{link(x, base)}"><span>{i}</span>{e(x["title"])}</a></li>'
                     for i, x in enumerate(trending, 1))
-    sponsors = "".join(f'<a class="sp" href="{base}about.html#advertise"><b>Sponsor slot {n}</b>'
+    sponsors = "".join(f'<a class="sp" href="{base}contact.html#advertise"><b>Sponsor slot {n}</b>'
                        f'<span>Your logo and link here</span></a>' for n in (1, 2, 3))
     return (f'<aside class="side">{ad().replace("{base}", base)}'
             f'<div class="box"><h3>Trending now</h3><ol class="trend">{items}</ol></div>'
@@ -192,14 +209,14 @@ def card(a, base, cls="", heading="h3", show_intro=True, eager=False):
 
 def build_home():
     lead = BY_SLUG[HOME["lead"]]
-    popular = "".join(f'<article>{meta(BY_SLUG[s])}<h3 class="t"><a href="{link(BY_SLUG[s], "")}">'
+    popular = "".join(f'<article>{meta(BY_SLUG[s], "")}<h3 class="t"><a href="{link(BY_SLUG[s], "")}">'
                       f'{e(BY_SLUG[s]["title"])}</a></h3></article>' for s in HOME["popular"])
     duo = "".join(card(BY_SLUG[s], "", heading="h2") for s in HOME["duo"])
     leader = ad("728 × 90", cls="ad wide").replace("{base}", "")
     sections = leader.join(
-        f'<section class="sec" id="{sid}"><h2>{e(name)}</h2><div class="grid">'
+        f'<section class="sec" id="{sid}"><h2><a href="{sid}.html">{e(name)}</a></h2><div class="grid">'
         + "".join(card(BY_SLUG[s], "") for s in slugs)
-        + '</div><div class="more"><a href="news.html">All the latest stories →</a></div></section>'
+        + f'</div><div class="more"><a href="{sid}.html">More {e(name.lower())} →</a></div></section>'
         for sid, name, slugs in HOME["sections"])
     body = f"""<main class="wrap">
   <h1 class="sr">SweetestNews: today's top stories</h1>
@@ -211,7 +228,7 @@ def build_home():
   {sections}
   <aside class="cta">
     <div><small>New on the site</small><h3>The Sweetest Daily</h3><p>The day's best stories, every morning, free.</p></div>
-    <div class="acts"><a class="btn" href="#newsletter">Subscribe</a><a class="btn ghost" href="news.html">Read the latest</a></div>
+    <div class="acts"><a class="btn" href="#newsletter" data-focus="email">Subscribe</a><a class="btn ghost" href="news.html">Read the latest</a></div>
   </aside>
   <aside class="band">
     <div><h3>Where do our stories come from?</h3><p>Every story links to its original source, and every photo is credited.</p></div>
@@ -250,9 +267,9 @@ def build_article(a):
         "publisher": {"@type": "Organization", "name": "SweetestNews"}, "mainEntityOfPage": url,
         "isBasedOn": a.get("source_url") or None}, ensure_ascii=False).replace("</", "<\\/")
     body = f"""<main class="wrap">
-  <div class="crumbs"><a href="../index.html">Home</a> › <a href="../news.html">Latest</a> › {e(a["category"])}</div>
+  <div class="crumbs"><a href="../index.html">Home</a> › <a href="../{CAT_PAGE[a["category"]]}.html">{e(SECTIONS[CAT_PAGE[a["category"]]][0])}</a></div>
   <div class="withside"><article class="story">
-    {meta(a)}
+    {meta(a, base)}
     <h1>{e(a["title"])}</h1>
     <p class="dek">{e(a["dek"])}</p>
     <figure>{img(a, eager=True, base=base)}<figcaption>{e(a["caption"])} <b>Credit: {e(a["credit"])}</b></figcaption></figure>
@@ -272,13 +289,20 @@ def build_article(a):
                         extra_head=f'<script type="application/ld+json">{ld}</script>'), encoding="utf-8")
 
 
-def build_news():
+def list_page(filename, heading, items, current, desc):
     rows = "".join(f'<a class="row" href="articles/{a["slug"]}.html">{img(a)}<div>{meta(a)}'
                    f'<h2 class="t">{e(a["title"])}</h2><p class="intro">{e(a["dek"])}</p></div></a>'
-                   for a in ARTICLES)
-    body = f'<main class="wrap"><div class="list"><h1>Latest stories</h1>{rows}</div></main>'
-    (ROOT / "news.html").write_text(page("Latest stories | SweetestNews", "Every SweetestNews story, newest first.",
-                                         body, current="latest", canonical=f"{SITE}/news.html"), encoding="utf-8")
+                   for a in items) or '<p class="empty">No stories here yet.</p>'
+    body = f'<main class="wrap"><div class="list"><h1>{e(heading)}</h1>{rows}</div></main>'
+    (ROOT / filename).write_text(page(f"{heading} | SweetestNews", desc, body, current=current,
+                                      canonical=f"{SITE}/{filename}"), encoding="utf-8")
+
+
+def build_news():
+    list_page("news.html", "Latest stories", ARTICLES, "latest", "Every SweetestNews story, newest first.")
+    for slug, (title, cats) in SECTIONS.items():
+        list_page(f"{slug}.html", title, [a for a in ARTICLES if a["category"] in cats], slug,
+                  f"{title} stories from SweetestNews.")
 
 
 def build_about():
@@ -288,11 +312,33 @@ def build_about():
   <h2 id="sources">Sources and images</h2>
   <p>Our stories are written by SweetestNews. Many are based on official public sources, mainly U.S. government agencies such as NASA and the U.S. Geological Survey, and each story names its source so you can check the details.</p>
   <p>Agency photos are credited exactly as the agency credits them. U.S. government works are generally in the public domain; some are produced with partners (for example NASA/JPL-Caltech or ESA). Photos from the people in our stories are credited to their owners. Use of agency images does not imply endorsement by NASA, USGS or any other agency.</p>
-  <h2 id="advertise">Advertise</h2>
-  <p>Interested in reaching SweetestNews readers? Advertising options are coming soon.</p>
+  <h2 id="contact">Contact and advertising</h2>
+  <p>Have a tip, a correction or want to advertise? Use our <a href="contact.html">contact form</a>, or see <a href="contact.html#advertise">advertising options</a>.</p>
 </div></main>"""
     (ROOT / "about.html").write_text(page("About | SweetestNews", "About SweetestNews, our sources and how we credit images.",
                                           body, current="about", canonical=f"{SITE}/about.html"), encoding="utf-8")
+
+
+def build_contact():
+    body = """<main class="wrap"><div class="page">
+  <h1>Contact SweetestNews</h1>
+  <p>Send us a news tip, a correction or a question, or ask about advertising. We read every message.</p>
+  <form class="cform" id="contactForm">
+    <label>Topic<select name="topic" id="topic">
+      <option value="News tip">News tip</option><option value="Advertising">Advertising and sponsorship</option>
+      <option value="Correction">Correction</option><option value="Other">Something else</option></select></label>
+    <label>Your name<input name="name" required autocomplete="name"></label>
+    <label>Your email<input name="email" type="email" required autocomplete="email"></label>
+    <label>Message<textarea name="message" rows="6" required></textarea></label>
+    <input type="text" name="_honey" class="sr" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn" type="submit">Send message</button>
+    <p class="ok" id="contactOk" aria-live="polite"></p>
+  </form>
+  <h2 id="advertise">Advertise with SweetestNews</h2>
+  <p>We offer a sidebar box (300 × 250) on every article, a tall sidebar unit (300 × 600), a homepage banner (728 × 90) and three sponsor spots with your logo and link. Choose “Advertising and sponsorship” above and tell us what you have in mind.</p>
+</div></main>"""
+    (ROOT / "contact.html").write_text(page("Contact | SweetestNews", "Contact SweetestNews: news tips, corrections and advertising.",
+                                            body, current="contact", canonical=f"{SITE}/contact.html"), encoding="utf-8")
 
 
 if __name__ == "__main__":
@@ -302,4 +348,5 @@ if __name__ == "__main__":
     build_home()
     build_news()
     build_about()
+    build_contact()
     print(f"Built {len(ARTICLES)} articles + index, news, about")
