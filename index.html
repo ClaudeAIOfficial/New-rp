@@ -3,162 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SweetestNews — News, Culture and Everything Worth Reading</title>
-<meta name="description" content="SweetestNews: the day's top stories from the U.S. and the world, plus tech, crypto, culture and people — updated every day.">
-<meta property="og:title" content="SweetestNews — News, Culture and Everything Worth Reading">
-<meta property="og:site_name" content="SweetestNews">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://sweetestnews.com/">
+<title>SweetestNews: News, Science and Everything Worth Reading</title>
+<meta name="description" content="SweetestNews brings you the day&#x27;s top stories in space, science and our planet, with every source linked.">
 <link rel="canonical" href="https://sweetestnews.com/">
+<meta property="og:site_name" content="SweetestNews">
+<meta property="og:title" content="SweetestNews: News, Science and Everything Worth Reading">
+<meta property="og:description" content="SweetestNews brings you the day&#x27;s top stories in space, science and our planet, with every source linked.">
+<meta property="og:url" content="https://sweetestnews.com/">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://www.nasa.gov/wp-content/uploads/2026/11/voyager-1-light-day-horizontal.png?w=1600">
+<meta name="twitter:image" content="https://www.nasa.gov/wp-content/uploads/2026/11/voyager-1-light-day-horizontal.png?w=1600">
 <meta name="theme-color" content="#ff2e7e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ff2e7e'/%3E%3Cpath d='M20 26c4-6 20-6 24 0M18 34c6 8 22 8 28 0' stroke='%23fff' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-<style>
-/* VOICE: a busy, friendly daily news front page — same rhythm as the original, sweeter accent.
-   IDEA: a newspaper front page; candy-pink tags and pills replace the yellow ones.
-   PICTURE: lead story art large in the hero, then 3-up card grids per section.
-   COLOUR and TYPE: white ground, near-black ink, candy pink #ff2e7e accent, blush #ffe3ee tint; Open Sans throughout.
-   LAYOUT: info bar, sticky nav, popular list + lead, two features, section grids, CTA bands, dark footer. */
-:root{color-scheme:light dark;
-  --bg:light-dark(#ffffff,#121014);--ink:light-dark(#141414,#f3eef1);--mute:light-dark(#5c5c5c,#b9aeb4);
-  --line:light-dark(#e8e8e8,#2c262a);--pink:#ff2e7e;--pink-ink:#ffffff;--blush:light-dark(#ffe3ee,#3a1525);
-  --tag:light-dark(#ff2e7e,#ff5c9c);--card:light-dark(#f6f6f6,#1c181b);--foot:light-dark(#333333,#0b0a0b)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:80px}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Open Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-a{color:inherit;text-decoration:none}
-a:hover .t,.t a:hover{color:var(--pink)}
-a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--pink);outline-offset:2px;border-radius:4px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,16px)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+<link rel="stylesheet" href="assets/style.css">
 
-/* info bar */
-.bar{border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
-.bar .wrap{display:flex;gap:18px;align-items:center;min-height:34px;flex-wrap:wrap}
-.bar b{color:var(--ink);font-weight:600}
-.bar .sep{width:1px;height:14px;background:var(--line)}
-.bar .r{margin-left:auto;display:flex;gap:14px}
-.bar .r a:hover{color:var(--pink)}
-
-/* nav */
-.nav{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
-.nav .wrap{display:flex;align-items:center;gap:22px;min-height:68px}
-.logo{display:flex;align-items:center;gap:10px;flex:none;font-size:22px;letter-spacing:.01em;color:var(--ink)}
-.logo svg{width:40px;height:40px;flex:none}
-.logo span{font-weight:300}.logo strong{font-weight:800}
-.menu{display:flex;align-items:center;gap:2px;list-style:none;margin:0 0 0 auto;padding:0;flex-wrap:nowrap;white-space:nowrap}
-.menu a{display:block;padding:10px 7px;font-size:12.5px;text-transform:uppercase;letter-spacing:.02em;position:relative}
-.menu a:hover{color:var(--pink)}
-.menu a[aria-current]::after{content:"";position:absolute;left:8px;right:8px;bottom:2px;height:3px;border-radius:3px;background:var(--ink)}
-.menu .pill{background:var(--pink);color:var(--pink-ink);border-radius:999px;padding:9px 14px;margin:0 6px 0 10px}
-.menu .pill:hover{color:var(--pink-ink);filter:brightness(1.07)}
-.icon-btn{width:44px;height:44px;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;border-radius:8px;flex:none}
-.icon-btn:hover{color:var(--pink)}
-.burger{display:none}
-.lang{position:relative;flex:none}
-.lang summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;background:var(--pink);color:#fff;border-radius:6px;padding:6px 8px}
-.lang summary::-webkit-details-marker{display:none}
-.lang div{position:absolute;right:0;top:calc(100% + 8px);min-width:160px;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.14);padding:6px}
-.lang div a{display:flex;justify-content:space-between;padding:9px 10px;border-radius:7px;font-size:14px}
-.lang div a:hover,.lang div a[aria-current]{background:var(--blush)}
-.search{display:none;border-top:1px solid var(--line)}
-.search.open{display:block}
-.search form{display:flex;gap:8px;padding:12px 0}
-.search input{flex:1;font:inherit;font-size:16px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-.btn{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:8px;padding:11px 20px;cursor:pointer;background:var(--pink);color:#fff;white-space:nowrap;display:inline-block}
-.btn.ghost{background:none;border:1px solid currentColor;color:inherit}
-.btn.dark{background:#141414;color:#fff}
-
-/* meta + tags */
-.meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);margin:14px 0 6px}
-.tag{background:var(--tag);color:#fff;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.03em;padding:2px 7px;border-radius:3px}
-.t{font-weight:700;margin:0;line-height:1.3;text-wrap:balance;transition:color .15s}
-.intro{font-size:13.5px;color:var(--mute);margin:10px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.art{display:block;aspect-ratio:16/9.7;border-radius:4px;overflow:hidden;background:var(--card)}
-.art svg{width:100%;height:100%;display:block;transition:transform .5s}
-a:hover .art svg{transform:scale(1.04)}
-
-/* hero */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:32px;padding:32px 0 36px}
-.pop h2{font-size:18px;margin:6px 0 4px}
-.pop article{padding:14px 0 18px}
-.pop .t{font-size:16.5px}
-.lead .t{font-size:clamp(19px,2vw,23px)}
-.lead .art{aspect-ratio:16/9.7}
-.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;padding-bottom:20px}
-.duo .t{font-size:clamp(18px,1.9vw,24px)}
-.duo article:first-child .t{font-size:clamp(20px,2.3vw,28px)}
-
-/* section grids */
-.sec{padding:28px 0 8px}
-.sec>h2{text-align:center;font-weight:300;font-size:clamp(24px,2.6vw,31px);text-transform:uppercase;letter-spacing:.02em;margin:0 0 30px}
-.sec>h2 a:hover{color:var(--pink)}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 40px;padding:0 14px}
-.grid .t{font-size:18px;margin-top:12px}
-.more{text-align:center;margin:26px 0 10px}
-.more a{font-weight:700;font-size:14px;border-bottom:2px solid var(--pink);padding-bottom:2px}
-
-/* CTA bands */
-.cta{background:#141414;color:#fff;border-radius:16px;padding:26px 28px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin:44px 0 22px}
-.cta small{color:var(--pink);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
-.cta h3{font-size:24px;margin:4px 0}
-.cta p{margin:0;color:#bdbdbd;font-size:14px}
-.cta .acts{margin-left:auto;display:flex;gap:12px;flex-wrap:wrap}
-.band{background:var(--pink);color:#fff;border-radius:14px;padding:18px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0 14px 30px}
-.band h3{margin:0;font-size:18px}.band p{margin:2px 0 0;font-size:13px;opacity:.9}
-.band .btn{margin-left:auto}
-
-/* footer */
-footer{background:var(--foot);color:#eee;margin-top:40px;padding:34px 0 26px}
-footer .top{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-footer .logo{color:#fff}
-footer ul{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;margin:0 auto;padding:0;font-size:12.5px;text-transform:uppercase}
-footer ul a:hover,.soc a:hover{color:var(--pink)}
-.soc{display:flex;gap:10px}
-.soc a{width:40px;height:40px;border:1px solid #777;border-radius:50%;display:grid;place-items:center}
-.nl{max-width:470px;margin:28px auto 0;background:#151515;border-radius:16px;padding:20px 20px 22px;text-align:center}
-.nl h3{margin:0 0 4px;font-size:17px}.nl p{margin:0 0 14px;color:#aaa;font-size:13px}
-.nl form{display:flex;gap:8px}
-.nl input{flex:1;font:inherit;font-size:16px;padding:10px 12px;border-radius:8px;border:1px solid #444;background:#222;color:#fff}
-.nl .ok{color:#ff9cc2;font-size:14px;margin:10px 0 0;min-height:1em}
-.copy{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:26px;font-size:12px;color:#999}
-.sample{font-size:12px;color:var(--mute);text-align:center;margin:0 0 6px}
-
-@media(max-width:1180px){
-  .burger{display:grid}
-  .nav .wrap{gap:10px}
-  .menu{display:none;position:absolute;left:0;right:0;top:100%;background:var(--bg);border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;padding:8px max(3vw,16px) 16px;margin:0}
-  .menu.open{display:flex}
-  .menu a{padding:12px 4px;font-size:14px}
-  .menu{white-space:normal}
-  .menu a[aria-current]::after{display:none}
-  .menu .pill{margin:8px 0 0;text-align:center}
-  .logo{margin-right:auto}
-}
-@media(max-width:860px){
-  .hero{grid-template-columns:1fr}.pop{order:2}
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 22px;padding:0}
-  .band{margin:0 0 30px}
-}
-@media(max-width:600px){
-  .bar .r,.bar .hide,.bar .sep{display:none}
-  .duo,.grid{grid-template-columns:1fr}
-  .logo{font-size:18px}.logo svg{width:34px;height:34px}
-  .cta .acts,.band .btn{margin-left:0}
-  .nl form{flex-direction:column}
-}
-@media(prefers-reduced-motion:reduce){.art svg,.t{transition:none}a:hover .art svg{transform:none}}
-</style>
 </head>
-<body>
+<body data-base="">
 
 <div class="bar"><div class="wrap">
-  <span id="today">Thursday, November 26, 2026</span><span class="sep"></span>
-  <span class="hide">New York <b>4°</b></span><span class="hide">London <b>7°</b></span>
-  <div class="r"><a href="#newsletter">Newsletter</a><a href="#">Get the app</a><a href="#">Sign in</a></div>
+  <span id="today">Nov 19, 2026</span><span class="sep"></span>
+  <span class="hide">Stories from <b>NASA</b>, <b>USGS</b> and more</span>
+  <div class="r"><a href="#newsletter">Newsletter</a><a href="news.html">Latest stories</a></div>
 </div></div>
 
 <header class="nav">
@@ -166,201 +34,58 @@ footer ul a:hover,.soc a:hover{color:var(--pink)}
     <button class="icon-btn burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
     </button>
-    <a class="logo" href="#" aria-label="SweetestNews home">
-      <svg viewBox="0 0 64 64" aria-hidden="true">
-        <path d="M14 32 3 22v20z" fill="#ff2e7e"/><path d="M50 32l11-10v20z" fill="#ff2e7e"/>
-        <circle cx="32" cy="32" r="21" fill="#ff2e7e"/>
-        <path d="M17 26c6-7 24-7 30 0M15 35c7 9 27 9 34 0" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/>
-        <circle cx="25" cy="22" r="3" fill="#fff" opacity=".55"/>
-      </svg>
-      <span>SWEETEST</span><strong>NEWS</strong>
-    </a>
-    <ul class="menu" id="menu">
-      <li><a href="#" aria-current="page">Home</a></li>
-      <li><a href="#us">U.S.</a></li>
-      <li><a href="#world">World</a></li>
-      <li><a href="#must-reads">Must reads</a></li>
-      <li><a href="#tech">Tech &amp; crypto</a></li>
-      <li><a href="#lifestyle">Lifestyle</a></li>
-      <li><a href="#people">People</a></li>
-      <li><a href="#">Opinion</a></li>
-      <li><a href="#" class="pill">Advertise</a></li>
-      <li><a href="#">Contact</a></li>
-    </ul>
+    <a class="logo" href="index.html" aria-label="SweetestNews home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 32 3 22v20z" fill="#ff2e7e"/><path d="M50 32l11-10v20z" fill="#ff2e7e"/><circle cx="32" cy="32" r="21" fill="#ff2e7e"/><path d="M17 26c6-7 24-7 30 0M15 35c7 9 27 9 34 0" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="25" cy="22" r="3" fill="#fff" opacity=".55"/></svg><span>SWEETEST</span><strong>NEWS</strong></a>
+    <ul class="menu" id="menu"><li><a href="index.html" aria-current="page">Home</a></li><li><a href="news.html">Latest</a></li><li><a href="index.html#space">Space &amp; science</a></li><li><a href="index.html#planet-earth">Planet Earth</a></li><li><a href="about.html">About</a></li><li><a href="about.html#advertise" class="pill">Advertise</a></li></ul>
     <button class="icon-btn" id="searchBtn" aria-label="Search" aria-expanded="false" aria-controls="search">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg>
     </button>
-    <details class="lang"><summary aria-label="Language: English">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/></svg>EN ▾</summary>
-      <div><a href="#" aria-current="true">English <b>EN</b></a><a href="#">Español <b>ES</b></a><a href="#">Deutsch <b>DE</b></a><a href="#">Français <b>FR</b></a></div>
-    </details>
   </div>
   <div class="search" id="search"><div class="wrap">
     <form role="search" id="searchForm"><label class="sr" for="q">Search SweetestNews</label>
-      <input id="q" type="search" placeholder="Search SweetestNews"><button class="btn">Search</button></form>
+      <input id="q" type="search" placeholder="Search SweetestNews" autocomplete="off"><button class="btn">Search</button></form>
+    <ul class="results" id="results" aria-live="polite"></ul>
   </div></div>
 </header>
 
 <main class="wrap">
-  <h1 class="sr">SweetestNews — today's top stories</h1>
+  <h1 class="sr">SweetestNews: today's top stories</h1>
   <section class="hero">
-    <div class="pop"><h2>Popular</h2><div id="popular"></div></div>
-    <div class="lead" id="lead"></div>
+    <div class="pop"><h2>Popular</h2><article><div class="meta"><span>Nov 18, 2026</span><span class="tag">Science</span></div><h3 class="t"><a href="articles/space-dust-points-to-ancient-ice-beyond-neptune.html">Space dust caught by a NASA jet points to ancient ice beyond Neptune</a></h3></article><article><div class="meta"><span>Oct 30, 2026</span><span class="tag">Space</span></div><h3 class="t"><a href="articles/nasa-asks-industry-how-to-save-hubble.html">NASA asks industry how to save Hubble, with responses due Nov. 30</a></h3></article><article><div class="meta"><span>Nov 5, 2026</span><span class="tag">Planet Earth</span></div><h3 class="t"><a href="articles/kilauea-lava-fountain-660-feet-episode-56.html">Kīlauea shoots lava 660 feet high in its 56th eruption episode</a></h3></article><article><div class="meta"><span>Nov 4, 2026</span><span class="tag">Space</span></div><h3 class="t"><a href="articles/nasa-swift-observatory-reenters-after-22-years.html">NASA&#x27;s Swift observatory falls back to Earth after nearly 22 years</a></h3></article><article><div class="meta"><span>Nov 7, 2026</span><span class="tag">Space</span></div><h3 class="t"><a href="articles/nasa-moon-base-contracts-landers-rockets-rover.html">NASA hands out billions in Moon Base contracts for landers, rockets and a nuclear-powered rover</a></h3></article></div>
+    <div class="lead"><article class=""><a href="articles/voyager-1-reaches-one-light-day-from-earth.html"><span class="art"><img src="https://www.nasa.gov/wp-content/uploads/2026/11/voyager-1-light-day-horizontal.png?w=1600" alt="Artist&#x27;s concept of the Voyager 1 spacecraft, with its large dish antenna, in deep space." loading="eager" referrerpolicy="no-referrer" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.removeAttribute('data-alt')}else{this.remove()}"></span><div class="meta"><span>Nov 19, 2026</span><span class="tag">Space</span></div><h2 class="t">Voyager 1 becomes the first spacecraft to reach one light-day from Earth</h2><p class="intro">Nearly half a century after launch, NASA&#x27;s farthest probe is now so distant that its radio signal needs a full day to get home.</p></a></article></div>
   </section>
-  <section class="duo" id="duo"></section>
-
-  <div id="sections-a"></div>
-
+  <section class="duo"><article class=""><a href="articles/kilauea-lava-fountain-660-feet-episode-56.html"><span class="art"><img src="https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/styles/full_width/public/media/images/multimediaFile-4784.jpg" alt="A tall lava fountain erupting from Kīlauea&#x27;s summit crater beneath a large plume of volcanic gas." loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.removeAttribute('data-alt')}else{this.remove()}"></span><div class="meta"><span>Nov 5, 2026</span><span class="tag">Planet Earth</span></div><h2 class="t">Kīlauea shoots lava 660 feet high in its 56th eruption episode</h2><p class="intro">Six hours of fountaining sent a plume to 18,000 feet and dusted a Hawaiʻi highway with strands of volcanic glass.</p></a></article><article class=""><a href="articles/nasa-moon-base-contracts-landers-rockets-rover.html"><span class="art"><img src="https://www.nasa.gov/wp-content/uploads/2026/11/moon-base-artists-concept.jpg?w=1600" alt="Artist&#x27;s concept of astronauts and equipment at a base on the surface of the Moon." loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.removeAttribute('data-alt')}else{this.remove()}"></span><div class="meta"><span>Nov 7, 2026</span><span class="tag">Space</span></div><h2 class="t">NASA hands out billions in Moon Base contracts for landers, rockets and a nuclear-powered rover</h2><p class="intro">Announced at the MAX POWER expo in Florida, the awards cover cargo deliveries, launches, power systems and a new rover for the lunar South Pole.</p></a></article></section>
+  <section class="sec" id="space"><h2>Space &amp; science</h2><div class="grid"><article class=""><a href="articles/nasa-unveils-x-70-fractal-experimental-aircraft.html"><span class="art"><img src="https://www.nasa.gov/wp-content/uploads/2026/11/nasa-x-70-image.png?w=1600" alt="Silhouette of a dark aircraft on a dark background surrounded by vapor." loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.removeAttribute('data-alt')}else{this.remove()}"></span><div class="meta"><span>Nov 4, 2026</span><span class="tag">Aviation</span></div><h3 class="t">NASA unveils the X-70 Fractal, its newest experimental aircraft</h3><p class="intro">The crewed research jet is built to swap experiments quickly and test maneuvers never tried in piloted flight.</p></a></article><article class=""><a href="articles/nasa-swift-observatory-reenters-after-22-years.html"><span class="art"><img src="https://assets.science.nasa.gov/content/dam/science/missions/swift-observatory/misc--spacecraft-art/Swift_in_space_05.jpg/jcr:content/renditions/cq5dam.web.1280.1280.jpeg" alt="Illustration of the Swift observatory orbiting above Earth." loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.removeAttribute('data-alt')}else{this.remove()}"></span><div class="meta"><span>Nov 4, 2026</span><span class="tag">Space</span></div><h3 class="t">NASA&#x27;s Swift observatory falls back to Earth after nearly 22 years</h3><p class="intro">The gamma-ray burst hunter re-entered over Indonesia, ending a mission that was planned to last just two years.</p></a></article><article class=""><a href="articles/nasa-asks-industry-how-to-save-hubble.html"><span class="art"><img src="https://assets.science.nasa.gov/content/dam/science/cds/general/images/2023/04/2/27946391011_d40ff10573_h.jpg/jcr:content/renditions/cq5dam.web.1280.1280.jpeg" alt="The Hubble Space Telescope orbiting above Earth." loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.removeAttribute('data-alt')}else{this.remove()}"></span><div class="meta"><span>Oct 30, 2026</span><span class="tag">Space</span></div><h3 class="t">NASA asks industry how to save Hubble, with responses due Nov. 30</h3><p class="intro">With no engine to fight atmospheric drag, the telescope is expected to re-enter in 2033–34 unless a mission reaches it by 2032.</p></a></article><article class=""><a href="articles/chapea-crew-exits-simulated-mars-habitat-after-378-days.html"><span class="art"><img src="https://www.nasa.gov/wp-content/uploads/2026/11/jsc2026e424286.jpg?w=1600" alt="Four crew members in black flight suits stand in front of a brown building." loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.removeAttribute('data-alt')}else{this.remove()}"></span><div class="meta"><span>Nov 5, 2026</span><span class="tag">Space</span></div><h3 class="t">Four volunteers step out after 378 days in NASA&#x27;s simulated Mars habitat</h3><p class="intro">The CHAPEA Mission 2 crew lived in a 3D-printed, windowless home in Houston, with messages to Earth delayed by up to 22 minutes.</p></a></article><article class=""><a href="articles/hubble-dwarf-galaxies-missing-oxygen.html"><span class="art"><img src="https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/releases/2026/11/STScI-01M4RST3TGWT2T53FVXQBSP75D.jpg?w=1600&amp;h=1600&amp;fit=clip" alt="Hubble image of the irregular dwarf galaxy NGC 4449, speckled with blue stars and pink clouds of gas." loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.removeAttribute('data-alt')}else{this.remove()}"></span><div class="meta"><span>Nov 2, 2026</span><span class="tag">Science</span></div><h3 class="t">Hubble finds nearby dwarf galaxies are missing most of their oxygen</h3><p class="intro">Supernova-driven winds appear to strip small galaxies of heavy elements far more effectively than models predict.</p></a></article><article class=""><a href="articles/teghaza-001-one-of-oldest-mars-meteorites.html"><span class="art"><img src="https://www.nasa.gov/wp-content/uploads/2026/10/e1-pia26801-slice-of-martian-meteorite-teghaza.jpg?w=1600" alt="A polished slice of the Martian meteorite Teghaza 001." loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.removeAttribute('data-alt')}else{this.remove()}"></span><div class="meta"><span>Oct 29, 2026</span><span class="tag">Science</span></div><h3 class="t">Rose-colored rock from the Sahara is one of the oldest pieces of Mars ever found</h3><p class="intro">Teghaza 001 formed more than 4.1 billion years ago and offers a rare look at the Red Planet&#x27;s ancient crust.</p></a></article></div><div class="more"><a href="news.html">All the latest stories →</a></div></section><section class="sec" id="planet-earth"><h2>Planet Earth</h2><div class="grid"><article class=""><a href="articles/california-lost-60-percent-of-coastal-dunes.html"><span class="art"><img src="https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/styles/full_width/public/media/images/Dunes%20at%20Pismo%20Beach%2C%20California.jpg?itok=xCYNs7aW" alt="Sand dunes with scattered vegetation along the coast at Pismo Beach, California." loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.removeAttribute('data-alt')}else{this.remove()}"></span><div class="meta"><span>Nov 10, 2026</span><span class="tag">Planet Earth</span></div><h3 class="t">California has lost 60% of its coastal dunes since the 1800s, study finds</h3><p class="intro">Mapping 165 years of change, researchers found most of the loss came from building directly on top of dune fields.</p></a></article><article class=""><a href="articles/super-typhoon-in-fa-busy-pacific-storm-season.html"><span class="art"><img src="https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2026/the-pacific%27s-busy-storm-season/storminfa_tmo_20261030.jpg?w=1600&amp;h=1600&amp;fit=clip" alt="Satellite view of Typhoon In-fa, a nearly circular storm with a large, well-defined eye over the Pacific Ocean." loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.removeAttribute('data-alt')}else{this.remove()}"></span><div class="meta"><span>Nov 3, 2026</span><span class="tag">Planet Earth</span></div><h3 class="t">Super Typhoon In-fa caps a busy storm season across the Pacific</h3><p class="intro">The northwest Pacific had produced 25 named storms by late October, and a fourth ex-typhoon has reached Alaskan waters.</p></a></article><article class=""><a href="articles/pine-creek-gorge-grand-canyon-of-pennsylvania.html"><span class="art"><img src="https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2026/pennsylvania%E2%80%99s-grand-canyon/pinecreekgorge_oli_20261025.jpg?w=1600&amp;h=1600&amp;fit=clip" alt="Satellite image of a forested plateau in red and gold autumn colors, cut by narrow, curving river valleys." loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.removeAttribute('data-alt')}else{this.remove()}"></span><div class="meta"><span>Nov 2, 2026</span><span class="tag">Planet Earth</span></div><h3 class="t">From space, autumn lights up the “Grand Canyon of Pennsylvania”</h3><p class="intro">Landsat 8 caught Pine Creek Gorge in peak fall color: a canyon shaped by ice-age lakes that reversed a river.</p></a></article></div><div class="more"><a href="news.html">All the latest stories →</a></div></section>
   <aside class="cta">
-    <div><small>New on the site</small><h3>The Sweetest Daily</h3><p>Five stories worth your time, every morning at 7 — free.</p></div>
-    <div class="acts"><a class="btn" href="#newsletter">Subscribe</a><a class="btn ghost" href="#">Send us a tip</a></div>
+    <div><small>New on the site</small><h3>The Sweetest Daily</h3><p>The day's best stories, every morning, free.</p></div>
+    <div class="acts"><a class="btn" href="#newsletter">Subscribe</a><a class="btn ghost" href="news.html">Read the latest</a></div>
   </aside>
   <aside class="band">
-    <div><h3>New to SweetestNews?</h3><p>Start with our explainers — the big stories, made simple, in five minutes each.</p></div>
-    <a class="btn dark" href="#must-reads">Open explainers →</a>
+    <div><h3>Where do our stories come from?</h3><p>Every story links to its original source, and every photo is credited.</p></div>
+    <a class="btn dark" href="about.html#sources">How we report →</a>
   </aside>
-
-  <div id="sections-b"></div>
-  <p class="sample">Headlines, summaries and artwork on this page are sample content — replace them with your own stories and photos.</p>
 </main>
 
 <footer id="newsletter">
   <div class="wrap">
     <div class="top">
-      <a class="logo" href="#"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 32 3 22v20z" fill="#ff2e7e"/><path d="M50 32l11-10v20z" fill="#ff2e7e"/><circle cx="32" cy="32" r="21" fill="#ff2e7e"/><path d="M17 26c6-7 24-7 30 0M15 35c7 9 27 9 34 0" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/></svg><span>SWEETEST</span><strong>NEWS</strong></a>
-      <ul><li><a href="#">About</a></li><li><a href="#">Contact</a></li><li><a href="#">Advertise</a></li><li><a href="#">Editorial policy</a></li><li><a href="#">Privacy policy</a></li><li><a href="#">RSS</a></li></ul>
+      <a class="logo" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 32 3 22v20z" fill="#ff2e7e"/><path d="M50 32l11-10v20z" fill="#ff2e7e"/><circle cx="32" cy="32" r="21" fill="#ff2e7e"/><path d="M17 26c6-7 24-7 30 0M15 35c7 9 27 9 34 0" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="25" cy="22" r="3" fill="#fff" opacity=".55"/></svg><span>SWEETEST</span><strong>NEWS</strong></a>
+      <ul><li><a href="news.html">Latest</a></li><li><a href="about.html">About</a></li><li><a href="about.html#sources">Sources &amp; images</a></li><li><a href="about.html#advertise">Advertise</a></li></ul>
       <div class="soc">
         <a href="#" aria-label="X"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3h3.3l-7.2 8.2L22.4 21h-6.6l-5.2-6.8L4.7 21H1.4l7.7-8.8L1 3h6.8l4.7 6.2zm-1.2 16h1.8L6.8 4.9H4.9z"/></svg></a>
         <a href="#" aria-label="Telegram"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3 18.7 19.5c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.4-.1-.6-.6-.2L6.5 13.2 1.8 11.7c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3z"/></svg></a>
-        <a href="#" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
       </div>
     </div>
     <div class="nl">
       <h3>The sweetest stories, in your inbox</h3>
-      <p>The week's most important news — one email, every Sunday.</p>
+      <p>The week's most important news, in one email every Sunday.</p>
       <form id="nlForm"><label class="sr" for="email">Email address</label>
         <input id="email" type="email" required placeholder="your@email.com" autocomplete="email"><button class="btn">Subscribe</button></form>
       <p class="ok" id="nlOk" aria-live="polite"></p>
     </div>
-    <div class="copy"><span>© <span id="yr">2026</span> SweetestNews · sweetestnews.com</span><span>Reproduction of materials without written permission is prohibited.</span></div>
+    <div class="copy"><span>© <span id="yr">2026</span> SweetestNews · sweetestnews.com</span><span>Photos courtesy of NASA, USGS and partners, credited on each story.</span></div>
   </div>
 </footer>
-
-<script>
-{
-const D = 'Nov 26, 2026';
-const popular = [
-  ['U.S.','Morning briefing: the five stories everyone is talking about today'],
-  ['Lifestyle','Holiday markets open this weekend — here is what is new this year'],
-  ['Tech','The phone settings worth changing before you travel for the holidays'],
-  ['World','Winter storm brings first heavy snow of the season to northern Europe'],
-  ['Crypto','Weekend wrap: what moved the markets and what to watch next week']
-];
-const lead = ['Curious','A rescued sea otter pup has become her aquarium’s unlikely morning alarm clock',
-  'Keepers say the three-month-old pup squeaks for breakfast at exactly the same time each day — and the rest of the colony has started waking up with her. Visitors now arrive early just to hear it.'];
-const duo = [
-  ['Politics','City council passes budget with record funding for parks and transit',
-   'After a seven-hour session the council approved next year’s budget, with the biggest boost going to bus routes, bike lanes and neighbourhood parks. Critics say property-tax relief was left out.'],
-  ['Money','Small business owners say holiday sales are running ahead of last year',
-   'Shops surveyed in six cities report busier weekends and more online orders, though many owners warn rising rent is eating into the gains.']
-];
-const sections = [
-  {id:'must-reads',name:'Must reads',hue:330,items:[
-    ['How to build an emergency fund when prices keep rising','A step-by-step plan that starts with $20 a week, plus where to keep the money so it earns something.'],
-    ['The complete guide to winter travel without the stress','Packing lists, booking windows, delayed-flight rights and the airports worth avoiding in December.'],
-    ['Everything you need to know about the new tax year','Brackets, deductions and the deadlines that matter, explained in plain English with worked examples.'],
-    ['Minimum wage 2027: what changes in every state','Which states raise pay on January 1, by how much, and what it means for a full-time paycheck.'],
-    ['Concerts in 2027: the big tours, month by month','Every major tour announced so far, with on-sale dates and links to the official ticket pages.'],
-    ['Winter markets ranked: the cosiest ones to visit this year','We visited a dozen holiday markets and scored them on food, crowds, prices and the walk there.']]},
-  {id:'us',name:'U.S. news',hue:205,items:[
-    ['Congress returns with a funding deadline weeks away','Lawmakers have only a handful of working days left to agree a spending bill before the end of the year.'],
-    ['Thanksgiving travel sets a new record at the nation’s airports','Security checkpoints screened more travellers on Wednesday than on any day before, officials said.'],
-    ['Parade organisers move the holiday march to Saturday','The annual parade will go ahead two days later than usual because of the forecast for high winds.'],
-    ['Cargo jet slides off runway; no injuries reported','The plane came to a stop in the grass after landing in heavy rain, briefly halting arrivals.'],
-    ['Tech stocks slip after a hotter-than-expected inflation report','Investors pulled back on growth names as the new figures cooled hopes for early rate cuts.'],
-    ['What we know about the overnight power outage downtown','Utility crews restored power to most homes by morning; the cause is still under investigation.']]},
-  {id:'world',name:'World',hue:160,items:[
-    ['Regional health chief resigns amid review of ambulance delays','The resignation comes as an independent inquiry looks into response times across the region.'],
-    ['Refinery fire brought under control after 12-hour battle','Firefighters say the blaze started in a processing unit; nearby residents were told to keep windows shut.'],
-    ['Cruise ship back on its route after overnight search','The vessel resumed its itinerary after coast guard crews searched the area through the night.'],
-    ['Motorway reopens after multi-vehicle crash','Police have appealed for dash-cam footage from drivers who were on the road at the time.'],
-    ['Leaders agree new framework on clean shipping fuels','The deal sets targets for the next decade but leaves the hardest questions for future talks.'],
-    ['Early snowfall closes mountain passes across the Alps','Several high roads will stay shut until crews can clear drifts and check for avalanche risk.']]}
-];
-const sectionsB = [
-  {id:'tech',name:'Tech & crypto',hue:265,items:[
-    ['Layer-2 networks hit a record number of daily transactions','Cheaper fees and new consumer apps pushed activity past last month’s high, data dashboards show.'],
-    ['The new wave of on-chain prediction markets, explained','How they work, what you can bet on, and the rules that differ from one country to the next.'],
-    ['Five password managers tested: which one we would actually use','We compared price, family sharing, passkeys and how each one handles a lost device.'],
-    ['Tokenized real-world assets: what they are and why banks care','Property, bonds and funds on a blockchain — the pitch, the risks and who is building it.'],
-    ['Your phone’s battery health, decoded','What the percentage really means and the three habits that make the biggest difference.'],
-    ['Memecoin season: how to spot a rug before it pulls','Red flags in token holders, liquidity and launch patterns that experienced traders check first.']]},
-  {id:'lifestyle',name:'Lifestyle',hue:20,items:[
-    ['Ten bakeries worth the queue this winter','Cardamom buns, laminated croissants and a doughnut shop that sells out by ten.'],
-    ['The weeknight dinners our editors keep coming back to','Quick, cheap and good enough to cook twice a week — with shopping lists.'],
-    ['A beginner’s guide to winter running','What to wear, how to stay safe in the dark, and why slower is better in the cold.'],
-    ['The best free museums to visit on a rainy weekend','Big collections, small crowds and the cafés next door.'],
-    ['How to host a holiday dinner without losing your mind','A day-by-day countdown, from shopping list to the last plate washed.'],
-    ['Houseplants that survive a dark apartment','Low-light picks that actually thrive, and the one mistake that kills most of them.']]},
-  {id:'people',name:'People',hue:45,items:[
-    ['The founder who turned a garage repair shop into a national chain','How a single bay and a loyal customer list grew into 140 locations in twelve years.'],
-    ['Meet the teacher whose science videos reach millions of kids','She films every lesson on her kitchen table — and answers every comment herself.'],
-    ['A bakery owner on raising prices without losing regulars','Honesty, a chalkboard and a smaller croissant: what worked and what did not.'],
-    ['The volunteer pilots flying rescue dogs to new homes','A network of weekend flyers has moved more than 9,000 animals since it started.'],
-    ['From night shifts to a chart-topping podcast','A nurse explains how a hobby recorded between shifts became a full-time job.'],
-    ['The architect redesigning playgrounds for every child','Ramps, sound walls and quiet corners: designing play spaces for kids of all abilities.']]}
-];
-
-/* seeded abstract artwork, so every card has a distinct picture */
-const rnd = s => () => (s = (s * 9301 + 49297) % 233280) / 233280;
-const art = (seed, hue) => {
-  const r = rnd(seed * 7919 + 13), h2 = (hue + 30 + r() * 40) % 360, id = 'g' + seed;
-  const hill = (y, amp) => { let d = `M0 ${y}`; for (let x = 0; x <= 400; x += 50) d += ` Q${x + 25} ${y - amp * (r() * 2 - .5)} ${x + 50} ${y + (r() - .5) * 20}`; return d + ' V240 H0Z'; };
-  let dots = ''; for (let i = 0; i < 9; i++) dots += `<circle cx="${(r() * 400).toFixed(0)}" cy="${(r() * 120).toFixed(0)}" r="${(1.5 + r() * 3).toFixed(1)}" fill="#fff" opacity="${(.35 + r() * .5).toFixed(2)}"/>`;
-  const sx = 60 + r() * 280, sy = 50 + r() * 40, sr = 26 + r() * 26;
-  return `<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${hue} 80% 72%)"/><stop offset="1" stop-color="hsl(${h2} 85% 88%)"/></linearGradient></defs>
-    <rect width="400" height="240" fill="url(#${id})"/>${dots}
-    <circle cx="${sx}" cy="${sy}" r="${sr}" fill="hsl(${(hue + 180) % 360} 95% 92%)" opacity=".9"/>
-    <path d="${hill(150, 40)}" fill="hsl(${hue} 55% 58%)" opacity=".75"/>
-    <path d="${hill(180, 30)}" fill="hsl(${hue} 60% 44%)" opacity=".85"/>
-    <path d="${hill(210, 20)}" fill="hsl(${hue} 65% 30%)"/></svg>`;
-};
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const meta = cat => `<div class="meta"><span>${D}</span><span class="tag">${esc(cat)}</span></div>`;
-let seed = 1;
-
-document.getElementById('popular').innerHTML = popular.map(([c, t]) =>
-  `<article>${meta(c)}<h3 class="t"><a href="#">${esc(t)}</a></h3></article>`).join('');
-document.getElementById('lead').innerHTML =
-  `<a href="#"><span class="art">${art(seed++, 330)}</span>${meta(lead[0])}<h2 class="t">${esc(lead[1])}</h2><p class="intro">${esc(lead[2])}</p></a>`;
-document.getElementById('duo').innerHTML = duo.map(([c, t, i], k) =>
-  `<article><a href="#"><span class="art">${art(seed++, k ? 45 : 205)}</span>${meta(c)}<h2 class="t">${esc(t)}</h2><p class="intro">${esc(i)}</p></a></article>`).join('');
-
-const renderSecs = list => list.map(s => `<section class="sec" id="${s.id}"><h2><a href="#${s.id}">${esc(s.name)}</a></h2>
-  <div class="grid">${s.items.map(([t, i]) => `<article><a href="#"><span class="art">${art(seed++, s.hue)}</span><h3 class="t">${esc(t)}</h3><p class="intro">${esc(i)}</p></a></article>`).join('')}</div>
-  <div class="more"><a href="#${s.id}">More ${esc(s.name.toLowerCase())} →</a></div></section>`).join('');
-document.getElementById('sections-a').innerHTML = renderSecs(sections);
-document.getElementById('sections-b').innerHTML = renderSecs(sectionsB);
-
-const now = new Date();
-document.getElementById('today').textContent = now.toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
-document.getElementById('yr').textContent = now.getFullYear();
-
-const toggle = (btn, el) => btn.addEventListener('click', () => {
-  const open = el.classList.toggle('open'); btn.setAttribute('aria-expanded', open);
-  if (open && el.id === 'search') document.getElementById('q').focus();
-});
-toggle(document.getElementById('burger'), document.getElementById('menu'));
-toggle(document.getElementById('searchBtn'), document.getElementById('search'));
-document.getElementById('menu').addEventListener('click', e => { if (e.target.closest('a')) document.getElementById('menu').classList.remove('open'); });
-document.getElementById('searchForm').addEventListener('submit', e => e.preventDefault());
-document.getElementById('nlForm').addEventListener('submit', e => {
-  e.preventDefault();
-  document.getElementById('nlOk').textContent = 'Thanks! Check your inbox to confirm your subscription.';
-  e.target.reset();
-});
-}
-</script>
+<script>window.SN_INDEX=[{"slug": "voyager-1-reaches-one-light-day-from-earth", "title": "Voyager 1 becomes the first spacecraft to reach one light-day from Earth", "dek": "Nearly half a century after launch, NASA's farthest probe is now so distant that its radio signal needs a full day to get home.", "category": "Space"}, {"slug": "space-dust-points-to-ancient-ice-beyond-neptune", "title": "Space dust caught by a NASA jet points to ancient ice beyond Neptune", "dek": "Twelve tiny grains collected high in Earth's atmosphere carry chemical fingerprints of water from the outer solar system.", "category": "Science"}, {"slug": "california-lost-60-percent-of-coastal-dunes", "title": "California has lost 60% of its coastal dunes since the 1800s, study finds", "dek": "Mapping 165 years of change, researchers found most of the loss came from building directly on top of dune fields.", "category": "Planet Earth"}, {"slug": "nasa-moon-base-contracts-landers-rockets-rover", "title": "NASA hands out billions in Moon Base contracts for landers, rockets and a nuclear-powered rover", "dek": "Announced at the MAX POWER expo in Florida, the awards cover cargo deliveries, launches, power systems and a new rover for the lunar South Pole.", "category": "Space"}, {"slug": "chapea-crew-exits-simulated-mars-habitat-after-378-days", "title": "Four volunteers step out after 378 days in NASA's simulated Mars habitat", "dek": "The CHAPEA Mission 2 crew lived in a 3D-printed, windowless home in Houston, with messages to Earth delayed by up to 22 minutes.", "category": "Space"}, {"slug": "kilauea-lava-fountain-660-feet-episode-56", "title": "Kīlauea shoots lava 660 feet high in its 56th eruption episode", "dek": "Six hours of fountaining sent a plume to 18,000 feet and dusted a Hawaiʻi highway with strands of volcanic glass.", "category": "Planet Earth"}, {"slug": "nasa-unveils-x-70-fractal-experimental-aircraft", "title": "NASA unveils the X-70 Fractal, its newest experimental aircraft", "dek": "The crewed research jet is built to swap experiments quickly and test maneuvers never tried in piloted flight.", "category": "Aviation"}, {"slug": "nasa-swift-observatory-reenters-after-22-years", "title": "NASA's Swift observatory falls back to Earth after nearly 22 years", "dek": "The gamma-ray burst hunter re-entered over Indonesia, ending a mission that was planned to last just two years.", "category": "Space"}, {"slug": "super-typhoon-in-fa-busy-pacific-storm-season", "title": "Super Typhoon In-fa caps a busy storm season across the Pacific", "dek": "The northwest Pacific had produced 25 named storms by late October, and a fourth ex-typhoon has reached Alaskan waters.", "category": "Planet Earth"}, {"slug": "hubble-dwarf-galaxies-missing-oxygen", "title": "Hubble finds nearby dwarf galaxies are missing most of their oxygen", "dek": "Supernova-driven winds appear to strip small galaxies of heavy elements far more effectively than models predict.", "category": "Science"}, {"slug": "pine-creek-gorge-grand-canyon-of-pennsylvania", "title": "From space, autumn lights up the “Grand Canyon of Pennsylvania”", "dek": "Landsat 8 caught Pine Creek Gorge in peak fall color: a canyon shaped by ice-age lakes that reversed a river.", "category": "Planet Earth"}, {"slug": "nasa-asks-industry-how-to-save-hubble", "title": "NASA asks industry how to save Hubble, with responses due Nov. 30", "dek": "With no engine to fight atmospheric drag, the telescope is expected to re-enter in 2033–34 unless a mission reaches it by 2032.", "category": "Space"}, {"slug": "teghaza-001-one-of-oldest-mars-meteorites", "title": "Rose-colored rock from the Sahara is one of the oldest pieces of Mars ever found", "dek": "Teghaza 001 formed more than 4.1 billion years ago and offers a rare look at the Red Planet's ancient crust.", "category": "Science"}];</script>
+<script src="assets/site.js" defer></script>
 </body>
 </html>

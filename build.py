@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+"""Build the SweetestNews static site from content/articles.json.
+
+Run:  python3 build.py
+Writes index.html, news.html, about.html and articles/<slug>.html.
+To publish a new story, add an entry to content/articles.json and re-run.
+"""
+import json
+from datetime import date
+from html import escape
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+SITE = "https://sweetestnews.com"
+ARTICLES = sorted(json.loads((ROOT / "content/articles.json").read_text(encoding="utf-8")),
+                  key=lambda a: a["date"], reverse=True)
+BY_SLUG = {a["slug"]: a for a in ARTICLES}
+
+# Homepage layout (slugs). Anything not placed still appears on news.html.
+HOME = {
+    "lead": "voyager-1-reaches-one-light-day-from-earth",
+    "popular": ["space-dust-points-to-ancient-ice-beyond-neptune", "nasa-asks-industry-how-to-save-hubble",
+                "kilauea-lava-fountain-660-feet-episode-56", "nasa-swift-observatory-reenters-after-22-years",
+                "nasa-moon-base-contracts-landers-rockets-rover"],
+    "duo": ["kilauea-lava-fountain-660-feet-episode-56", "nasa-moon-base-contracts-landers-rockets-rover"],
+    "sections": [
+        ("space", "Space & science", ["nasa-unveils-x-70-fractal-experimental-aircraft",
+                                      "nasa-swift-observatory-reenters-after-22-years",
+                                      "nasa-asks-industry-how-to-save-hubble",
+                                      "chapea-crew-exits-simulated-mars-habitat-after-378-days",
+                                      "hubble-dwarf-galaxies-missing-oxygen",
+                                      "teghaza-001-one-of-oldest-mars-meteorites"]),
+        ("planet-earth", "Planet Earth", ["california-lost-60-percent-of-coastal-dunes",
+                                          "super-typhoon-in-fa-busy-pacific-storm-season",
+                                          "pine-creek-gorge-grand-canyon-of-pennsylvania"]),
+    ],
+}
+
+LOGO_SVG = ('<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 32 3 22v20z" fill="#ff2e7e"/>'
+            '<path d="M50 32l11-10v20z" fill="#ff2e7e"/><circle cx="32" cy="32" r="21" fill="#ff2e7e"/>'
+            '<path d="M17 26c6-7 24-7 30 0M15 35c7 9 27 9 34 0" stroke="#fff" stroke-width="4.5" fill="none" '
+            'stroke-linecap="round"/><circle cx="25" cy="22" r="3" fill="#fff" opacity=".55"/></svg>')
+FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' "
+           "cy='32' r='30' fill='%23ff2e7e'/%3E%3Cpath d='M20 26c4-6 20-6 24 0M18 34c6 8 22 8 28 0' stroke='%23fff' "
+           "stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")
+
+
+def nice_date(iso):
+    d = date.fromisoformat(iso)
+    return f"{d.strftime('%b')} {d.day}, {d.year}"
+
+
+def e(s):
+    return escape(str(s), quote=True)
+
+
+def img(a, eager=False):
+    """Agency-hosted image; falls back to a second URL, then to the pink placeholder."""
+    alt_src = f' data-alt="{e(a["image_alt"])}"' if a.get("image_alt") else ""
+    onerr = ("if(this.dataset.alt){this.src=this.dataset.alt;this.removeAttribute('data-alt')}"
+             "else{this.remove()}")
+    loading = "eager" if eager else "lazy"
+    return (f'<span class="art"><img src="{e(a["image"])}"{alt_src} alt="{e(a["alt"])}" loading="{loading}" '
+            f'referrerpolicy="no-referrer" onerror="{onerr}"></span>')
+
+
+def meta(a):
+    return f'<div class="meta"><span>{nice_date(a["date"])}</span><span class="tag">{e(a["category"])}</span></div>'
+
+
+def link(a, base):
+    return f'{base}articles/{a["slug"]}.html'
+
+
+def page(title, desc, body, base="", current="", canonical="", og_image="", extra_head=""):
+    nav_items = [("Home", f"{base}index.html", "home"), ("Latest", f"{base}news.html", "latest"),
+                 ("Space &amp; science", f"{base}index.html#space", "space"),
+                 ("Planet Earth", f"{base}index.html#planet-earth", "earth"),
+                 ("About", f"{base}about.html", "about")]
+    nav = "".join(f'<li><a href="{h}"{" aria-current=\"page\"" if k == current else ""}>{n}</a></li>'
+                  for n, h, k in nav_items)
+    index = json.dumps([{k: a[k] for k in ("slug", "title", "dek", "category")} for a in ARTICLES],
+                       ensure_ascii=False).replace("</", "<\\/")
+    og = (f'<meta property="og:image" content="{e(og_image)}">\n<meta name="twitter:image" content="{e(og_image)}">'
+          if og_image else "")
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{e(canonical or SITE + '/')}">
+<meta property="og:site_name" content="SweetestNews">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{e(canonical or SITE + '/')}">
+<meta name="twitter:card" content="summary_large_image">
+{og}
+<meta name="theme-color" content="#ff2e7e">
+<link rel="icon" href="{FAVICON}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{base}assets/style.css">
+{extra_head}
+</head>
+<body data-base="{base}">
+
+<div class="bar"><div class="wrap">
+  <span id="today">{nice_date(ARTICLES[0]["date"])}</span><span class="sep"></span>
+  <span class="hide">Stories from <b>NASA</b>, <b>USGS</b> and more</span>
+  <div class="r"><a href="#newsletter">Newsletter</a><a href="{base}news.html">Latest stories</a></div>
+</div></div>
+
+<header class="nav">
+  <div class="wrap">
+    <button class="icon-btn burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <a class="logo" href="{base}index.html" aria-label="SweetestNews home">{LOGO_SVG}<span>SWEETEST</span><strong>NEWS</strong></a>
+    <ul class="menu" id="menu">{nav}<li><a href="{base}about.html#advertise" class="pill">Advertise</a></li></ul>
+    <button class="icon-btn" id="searchBtn" aria-label="Search" aria-expanded="false" aria-controls="search">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg>
+    </button>
+  </div>
+  <div class="search" id="search"><div class="wrap">
+    <form role="search" id="searchForm"><label class="sr" for="q">Search SweetestNews</label>
+      <input id="q" type="search" placeholder="Search SweetestNews" autocomplete="off"><button class="btn">Search</button></form>
+    <ul class="results" id="results" aria-live="polite"></ul>
+  </div></div>
+</header>
+
+{body}
+
+<footer id="newsletter">
+  <div class="wrap">
+    <div class="top">
+      <a class="logo" href="{base}index.html">{LOGO_SVG}<span>SWEETEST</span><strong>NEWS</strong></a>
+      <ul><li><a href="{base}news.html">Latest</a></li><li><a href="{base}about.html">About</a></li><li><a href="{base}about.html#sources">Sources &amp; images</a></li><li><a href="{base}about.html#advertise">Advertise</a></li></ul>
+      <div class="soc">
+        <a href="#" aria-label="X"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3h3.3l-7.2 8.2L22.4 21h-6.6l-5.2-6.8L4.7 21H1.4l7.7-8.8L1 3h6.8l4.7 6.2zm-1.2 16h1.8L6.8 4.9H4.9z"/></svg></a>
+        <a href="#" aria-label="Telegram"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3 18.7 19.5c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.4-.1-.6-.6-.2L6.5 13.2 1.8 11.7c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3z"/></svg></a>
+      </div>
+    </div>
+    <div class="nl">
+      <h3>The sweetest stories, in your inbox</h3>
+      <p>The week's most important news, in one email every Sunday.</p>
+      <form id="nlForm"><label class="sr" for="email">Email address</label>
+        <input id="email" type="email" required placeholder="your@email.com" autocomplete="email"><button class="btn">Subscribe</button></form>
+      <p class="ok" id="nlOk" aria-live="polite"></p>
+    </div>
+    <div class="copy"><span>© <span id="yr">{date.today().year}</span> SweetestNews · sweetestnews.com</span><span>Photos courtesy of NASA, USGS and partners, credited on each story.</span></div>
+  </div>
+</footer>
+<script>window.SN_INDEX={index};</script>
+<script src="{base}assets/site.js" defer></script>
+</body>
+</html>
+"""
+
+
+def card(a, base, cls="", heading="h3", show_intro=True, eager=False):
+    intro = f'<p class="intro">{e(a["dek"])}</p>' if show_intro else ""
+    return (f'<article class="{cls}"><a href="{link(a, base)}">{img(a, eager)}{meta(a)}'
+            f'<{heading} class="t">{e(a["title"])}</{heading}>{intro}</a></article>')
+
+
+def build_home():
+    lead = BY_SLUG[HOME["lead"]]
+    popular = "".join(f'<article>{meta(BY_SLUG[s])}<h3 class="t"><a href="{link(BY_SLUG[s], "")}">'
+                      f'{e(BY_SLUG[s]["title"])}</a></h3></article>' for s in HOME["popular"])
+    duo = "".join(card(BY_SLUG[s], "", heading="h2") for s in HOME["duo"])
+    sections = "".join(
+        f'<section class="sec" id="{sid}"><h2>{e(name)}</h2><div class="grid">'
+        + "".join(card(BY_SLUG[s], "") for s in slugs)
+        + '</div><div class="more"><a href="news.html">All the latest stories →</a></div></section>'
+        for sid, name, slugs in HOME["sections"])
+    body = f"""<main class="wrap">
+  <h1 class="sr">SweetestNews: today's top stories</h1>
+  <section class="hero">
+    <div class="pop"><h2>Popular</h2>{popular}</div>
+    <div class="lead">{card(lead, "", heading="h2", eager=True)}</div>
+  </section>
+  <section class="duo">{duo}</section>
+  {sections}
+  <aside class="cta">
+    <div><small>New on the site</small><h3>The Sweetest Daily</h3><p>The day's best stories, every morning, free.</p></div>
+    <div class="acts"><a class="btn" href="#newsletter">Subscribe</a><a class="btn ghost" href="news.html">Read the latest</a></div>
+  </aside>
+  <aside class="band">
+    <div><h3>Where do our stories come from?</h3><p>Every story links to its original source, and every photo is credited.</p></div>
+    <a class="btn dark" href="about.html#sources">How we report →</a>
+  </aside>
+</main>"""
+    (ROOT / "index.html").write_text(page(
+        "SweetestNews: News, Science and Everything Worth Reading",
+        "SweetestNews brings you the day's top stories in space, science and our planet, with every source linked.",
+        body, current="home", og_image=lead["image"]), encoding="utf-8")
+
+
+def build_article(a):
+    base = "../"
+    more = [x for x in ARTICLES if x["slug"] != a["slug"]]
+    more = ([x for x in more if x["category"] == a["category"]] + [x for x in more if x["category"] != a["category"]])[:3]
+    paras = "".join(f"<p>{e(p)}</p>" for p in a["body"])
+    url = f'{SITE}/articles/{a["slug"]}.html'
+    ld = json.dumps({
+        "@context": "https://schema.org", "@type": "NewsArticle", "headline": a["title"],
+        "description": a["dek"], "datePublished": a["date"], "image": [a["image"]],
+        "publisher": {"@type": "Organization", "name": "SweetestNews"}, "mainEntityOfPage": url,
+        "isBasedOn": a["source_url"]}, ensure_ascii=False).replace("</", "<\\/")
+    body = f"""<main class="wrap">
+  <div class="crumbs"><a href="../index.html">Home</a> › <a href="../news.html">Latest</a> › {e(a["category"])}</div>
+  <article class="story">
+    {meta(a)}
+    <h1>{e(a["title"])}</h1>
+    <p class="dek">{e(a["dek"])}</p>
+    <figure>{img(a, eager=True)}<figcaption>{e(a["caption"])} <b>Credit: {e(a["credit"])}</b></figcaption></figure>
+    <div class="body">{paras}</div>
+    <div class="srcbox">
+      <p><strong>Source:</strong> This story is based on information from {e(a["source"])}: <a href="{e(a["source_url"])}" rel="noopener">{e(a["source_title"])}</a>.</p>
+      <p><strong>Image:</strong> {e(a["credit"])}, via {e(a["source"])}.</p>
+    </div>
+    <div class="share"><button type="button" id="copyLink">Copy link</button>
+      <a href="https://twitter.com/intent/tweet?text={e(a["title"])}&url={e(url)}" rel="noopener">Share on X</a></div>
+  </article>
+  <section class="sec"><h2>More stories</h2><div class="grid">{"".join(card(x, base) for x in more)}</div></section>
+</main>"""
+    out = ROOT / "articles" / f'{a["slug"]}.html'
+    out.write_text(page(f'{a["title"]} | SweetestNews', a["dek"], body, base=base, canonical=url,
+                        og_image=a["image"],
+                        extra_head=f'<script type="application/ld+json">{ld}</script>'), encoding="utf-8")
+
+
+def build_news():
+    rows = "".join(f'<a class="row" href="articles/{a["slug"]}.html">{img(a)}<div>{meta(a)}'
+                   f'<h2 class="t">{e(a["title"])}</h2><p class="intro">{e(a["dek"])}</p></div></a>'
+                   for a in ARTICLES)
+    body = f'<main class="wrap"><div class="list"><h1>Latest stories</h1>{rows}</div></main>'
+    (ROOT / "news.html").write_text(page("Latest stories | SweetestNews", "Every SweetestNews story, newest first.",
+                                         body, current="latest", canonical=f"{SITE}/news.html"), encoding="utf-8")
+
+
+def build_about():
+    body = """<main class="wrap"><div class="page">
+  <h1>About SweetestNews</h1>
+  <p>SweetestNews covers the stories worth your time, from space and science to the planet we live on, in plain English and without the noise.</p>
+  <h2 id="sources">Sources and images</h2>
+  <p>Our stories are written by SweetestNews and based on official public sources, mainly U.S. government agencies such as NASA and the U.S. Geological Survey. Each story links to the original source so you can read more and check the details.</p>
+  <p>Photos come from those agencies. U.S. government works are generally in the public domain; some images are produced with partners (for example NASA/JPL-Caltech or ESA), and we credit every image exactly as the agency does. Use of agency images does not imply endorsement by NASA, USGS or any other agency.</p>
+  <h2 id="advertise">Advertise</h2>
+  <p>Interested in reaching SweetestNews readers? Advertising options are coming soon.</p>
+</div></main>"""
+    (ROOT / "about.html").write_text(page("About | SweetestNews", "About SweetestNews, our sources and how we credit images.",
+                                          body, current="about", canonical=f"{SITE}/about.html"), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    (ROOT / "articles").mkdir(exist_ok=True)
+    for a in ARTICLES:
+        build_article(a)
+    build_home()
+    build_news()
+    build_about()
+    print(f"Built {len(ARTICLES)} articles + index, news, about")
